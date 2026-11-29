@@ -37,3 +37,5 @@ terraform.rc
 # *.tmp
 # *.temp
 
+# Since this is a one off with local state, no need to commit
+terraform/init-terraform-state/.terraform.lock.hcl
