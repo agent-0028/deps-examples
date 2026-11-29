@@ -41,6 +41,24 @@ Pause and allow the user to review and commit changes when you are getting expec
 
 Always run `tofu fmt -recursive` from `terraform/` so the stack module and environment roots are formatted.
 
+## Provider versions
+
+Each root pins one exact AWS provider version in its `versions.tf`, and commits its `.terraform.lock.hcl`, so local runs and the pipeline use the same provider. Both roots use the same version. The shared modules in `deps` only declare a range, such as `~> 6.0`.
+
+To upgrade:
+
+1. Change the version in both roots' `versions.tf`.
+2. Regenerate both lock files, with checksums for the pipeline's platform and macOS:
+
+   ```bash
+   cd terraform/<root>
+   rm -f .terraform.lock.hcl
+   tofu init -backend=false -upgrade
+   tofu providers lock -platform=linux_amd64 -platform=darwin_arm64
+   ```
+
+3. Commit both files, run the Check workflows, and expect `No changes`.
+
 ## Environment lifecycle
 
 This is an examples repo, not a long-lived staging environment. Treat the two environments differently:
