@@ -59,6 +59,32 @@ To upgrade:
 
 3. Commit both files, run the Check workflows, and expect `No changes`.
 
+## Per-environment differences
+
+Prod and nonprod run the same stack code. When an environment should create different resources, switch them with `count` or `for_each` on a value the root passes in, not with separate code:
+
+```hcl
+count = var.config.is_prod ? 1 : 0
+```
+
+A resource with `count` gets an index in its address, so read its outputs with `one(module.<name>[*].<output>)`, and when adding `count` to something that already exists, add a `moved` block to the `[0]` address so the existing environment plans a move, not a replacement.
+
+## Dry-run examples
+
+Some modules can't be applied for real here. `registered_domain` takes over a domain registered in the account, and a domain should be managed from exactly one place, which isn't this repo. Its example in `terraform/modules/stack/registered-domain.tf` exists to show the wiring and to catch interface changes, and it never creates anything:
+
+- `count = var.registered_domain_dry_run ? 0 : 1`. Each root declares `registered_domain_dry_run` in `variables.tf`, default `true`, and passes it to the stack. The pipeline always uses the default, in prod and nonprod.
+- With no instances, `tofu validate` and `tofu plan` still reject unknown or missing arguments, but may not check value types.
+- The fuller check is a local plan with dry run off. Expect exactly one extra create, the takeover of `example.com`:
+
+  ```bash
+  cd terraform/prod
+  tofu workspace select default
+  tofu plan -var 'registered_domain_dry_run=false'
+  ```
+
+- **Never apply with dry run off**, locally or through Deploy. The example uses `example.com`, a reserved domain, so an accidental apply fails instead of taking over a real domain. Keep it that way.
+
 ## Environment lifecycle
 
 This is an examples repo, not a long-lived staging environment. Treat the two environments differently:
