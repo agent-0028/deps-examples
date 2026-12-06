@@ -20,3 +20,9 @@ variable "registered_domain_dry_run" {
   default     = true
   description = "When true, the registered_domain example creates no resources. Only set it to false for a local plan; never apply with it off."
 }
+
+variable "delegation_set_id" {
+  type        = string
+  default     = null
+  description = "Reusable delegation set for the example zone. Nonprod passes prod's set so its nameservers never change; prod leaves it null."
+}

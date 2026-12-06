@@ -51,3 +51,16 @@ output "bedrock_inference_pi_env" {
 output "bedrock_inference_pi_command" {
   value = module.example_bedrock_inference.pi_command
 }
+
+output "zone_name" {
+  value = module.example_hosted_zone.zone.name
+}
+
+output "name_servers" {
+  value = module.example_hosted_zone.name_servers
+}
+
+output "nonprod_delegation_set_id" {
+  description = "Prod's reusable delegation set, for nonprod's delegation_set_id. Null in nonprod."
+  value       = one(aws_route53_delegation_set.nonprod[*].id)
+}
