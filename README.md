@@ -13,12 +13,13 @@ terraform/
   nonprod/           # nonprod root module (separate remote state)
 ```
 
-Each environment root module has three files:
+Each environment root module has four files:
 
 | File | Role |
 |---|---|
 | `main.tf` | Provider, remote backend, and other global bootstrap |
 | `variables.tf` | Input variables for this environment |
+| `versions.tf` | The exact AWS provider version, with the committed `.terraform.lock.hcl` |
 | `stack.tf` | Invokes `../modules/stack` with environment-specific values |
 
 **prod** and **nonprod** differ only in what they pass to config and the stack — notably `env`, the backend state key, and values like `example_object_content`. Each environment calls the deps [config module](https://github.com/agent-0028/deps/tree/main/terraform/modules/config) in `stack.tf`, builds a `config` object from its outputs, and passes that into the shared stack module.
