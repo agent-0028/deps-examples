@@ -105,6 +105,36 @@ dig +short TXT verify.nonprod.deps-examples.sproutlandscapedesign.com
 
 Before the parent delegation exists, add `@<nameserver>` to send a query straight to a zone's nameservers, such as `@<a value from name_servers>` for the prod zone.
 
+## Migrating records without replacement
+
+Changing how a module sets a resource can make the provider want to replace it, even when the real object wouldn't change. Route 53 records are a common case: `dns_record` and `dns_alias` set fully qualified names, so a record created when they set relative names (`www` instead of `www.deps-examples...`) plans as a replacement.
+
+A replacement deletes the record, then creates it again. In between the name doesn't exist, and a resolver that asks then can cache that answer for up to the zone's negative-caching TTL. If the apply fails between the two steps, the record stays gone.
+
+`terraform/prod/record-name-migration.tf` avoids that with a state-only migration, which sends no writes to Route 53:
+
+```hcl
+removed {
+  from = module.stack.module.example_dns_record
+  lifecycle {
+    destroy = false # forget it, don't delete it
+  }
+}
+
+import {
+  to = module.stack.module.example_verify_record.aws_route53_record.record
+  id = "Z0813594HU1KQ77NR5DC_verify.deps-examples.sproutlandscapedesign.com_TXT"
+}
+```
+
+- **`removed` drops the old address from state.** With `destroy = false`, the real record stays.
+- **`import` adopts the same record at a new address**, with the fully qualified name the module now sets, so it plans with no changes.
+- **The address has to change.** A `removed` block only accepts an address that's gone from the configuration, so the module call is renamed, here from `example_dns_record` to `example_verify_record`.
+- **Import IDs** for Route 53 records are `<zone id>_<fully qualified name>_<type>`.
+- **It only belongs in roots that have the old records.** Here that's prod. Nonprod's records are created fresh.
+
+The prod plan shows each record as one forget and one import, and nothing to add or destroy. The file stays after the apply, as a record of what happened to those addresses.
+
 ## External dependencies
 
 Things this repo relies on that it doesn't manage itself:
