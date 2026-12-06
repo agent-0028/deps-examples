@@ -107,4 +107,21 @@ All workflows are manual (`workflow_dispatch`). When triggering from the GitHub 
 
 Avoid running **Deploy** or **Destroy** from feature branches — those write to the same remote state as `main`.
 
-When developing against unreleased changes in deps, pin module and workflow refs to a deps branch temporarily. Revert those pins before merging to `main`.
+## Working with deps
+
+Changes to existing `deps` modules go straight to `deps` `main`, with `tofu test` coverage, and this repo picks them up afterward on a branch, checked with the Check workflows before merging. `deps`' own `AGENTS.md` describes that workflow.
+
+## Incubating new deps modules
+
+A new `deps` module is built here first, because this repo can plan against real AWS and `deps` can't:
+
+1. On a throwaway branch, build it as a local module at `terraform/modules/<name>/`, called with `source = "../<name>"`.
+2. Run `tofu plan` locally, in the workspace the pipeline uses for that root, until the plan looks right. Add plan-only `tofu test` coverage with a mocked provider in the module's `tests/` folder.
+3. Lift the module and its tests into `deps` `main`, and delete the branch.
+4. Write a standard example here that uses the published module.
+
+Rules that keep a spike safe:
+
+- Run `tofu plan` only. Never run `tofu apply` on a spike branch, and never run Deploy or Destroy from one.
+- A spike may plan against real resources that another repo manages, such as a real registered domain. That's the reason it must never be applied.
+- Running `tofu test` in a local module folder writes a `.terraform.lock.hcl` there. Don't commit it: modules don't commit lock files.
