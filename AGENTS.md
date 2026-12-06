@@ -24,9 +24,10 @@ This repo applies application-style thinking to Terraform: **one shared implemen
 
 - `terraform/modules/stack/` holds all example infrastructure. Both environments invoke this local module.
 - `terraform/prod/` and `terraform/nonprod/` are thin root modules. They run identical stack code; only inputs differ.
-- Each root module uses three files:
+- Each root module uses four files:
   - `main.tf` — provider, remote backend, and global bootstrap only (backend cannot live in a child module).
   - `variables.tf` — root-level variables.
+  - `versions.tf` — the exact AWS provider version, with `.terraform.lock.hcl` beside it.
   - `stack.tf` — the deps config module call, the `module "stack"` call with a `config` object, and output forwarding.
 - The stack module takes a `config` object (built from `module.config` outputs) and `example_object_content`. It does not call the config module itself — prod and nonprod each invoke config with their own `env`, then pass the resulting values into the stack.
 - `example_object_content` is deliberately env-specific — it demonstrates passing a value from the root module through the stack into a resource (the S3 object module).
