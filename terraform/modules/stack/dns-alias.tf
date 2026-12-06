@@ -1,6 +1,6 @@
 locals {
   # S3 website aliases require the bucket name to match the Route53 record FQDN
-  www_fqdn = "www.${module.example_hosted_zone.qualified_name}"
+  www_fqdn = "www.${module.example_hosted_zone.zone.name}"
 }
 
 resource "aws_s3_bucket" "dns_alias_target" {
@@ -51,11 +51,10 @@ resource "aws_s3_bucket_policy" "dns_alias_target" {
 module "example_dns_alias" {
   source = "git::https://github.com/agent-0028/deps.git//terraform/modules/dns_alias?ref=main"
 
-  name                   = "www"
-  zone_id                = module.example_hosted_zone.id
-  value                  = aws_s3_bucket_website_configuration.dns_alias_target.website_endpoint
-  alias_zone_id          = "Z3BJ6K6RIION7M" # S3 website hosted zone ID for us-west-2
-  evaluate_target_health = false
-  env-suffix             = var.config.env_suffix
-  env                    = var.config.env
+  zone = module.example_hosted_zone.zone
+  name = "www"
+  alias = {
+    name    = aws_s3_bucket_website_configuration.dns_alias_target.website_endpoint
+    zone_id = "Z3BJ6K6RIION7M" # S3 website hosted zone ID for us-west-2
+  }
 }

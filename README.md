@@ -45,7 +45,7 @@ module "example_registered_domain" {
   providers = { aws = aws.us_east_1 }
 
   domain_name     = "example.com"
-  name_servers    = module.example_hosted_zone.dns_records
+  name_servers    = module.example_hosted_zone.name_servers
   auto_renew      = true
   contact_privacy = true
   billing_privacy = true
