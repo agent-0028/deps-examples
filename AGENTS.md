@@ -59,6 +59,16 @@ To upgrade:
 
 3. Commit both files, run the Check workflows, and expect `No changes`.
 
+## External dependencies
+
+A value that comes from outside a root, such as another repo's output or a resource managed in another environment, is an input variable in that root's `variables.tf`:
+
+- Its `description` says where the value comes from and when it changes.
+- Its `default` holds the current value, because the pipeline passes no `-var` flags.
+- The root's `stack.tf` passes it to the stack.
+
+A root that doesn't need the value doesn't declare it, and the stack's own default, usually `null` or `{}`, applies. Don't read another repo's or environment's state to get the value.
+
 ## Per-environment differences
 
 Prod and nonprod run the same stack code. When an environment should create different resources, switch them with `count` or `for_each` on a value the root passes in, not with separate code:
