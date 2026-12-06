@@ -213,7 +213,7 @@ The hardcoded `alias_zone_id` is the [documented AWS constant](https://docs.aws.
 
 - Each hosted zone costs ~$0.50/month while it exists; destroy workflows will remove it.
 - Route53 public zones for `example.com` and its subdomains are **reserved by AWS** and cannot be created.
-- Zone apex is `deps-examples.sproutlandscapedesign.com` — a subdomain of `sproutlandscapedesign.com`, whose apex zone is managed in `tinisi/infra`. For public resolution, delegate NS records from the parent zone.
+- Zone apex is `deps-examples.sproutlandscapedesign.com` — a subdomain of `sproutlandscapedesign.com`, whose apex zone is managed outside this repo. For public resolution, delegate NS records from the parent zone.
 - Zones will not resolve publicly until NS records are delegated — acceptable for an examples repo focused on module usage, not live DNS.
 - The standalone S3 website bucket is separate from the state bucket and the example bucket; all three can coexist with distinct names.
 
