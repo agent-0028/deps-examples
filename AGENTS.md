@@ -104,7 +104,7 @@ This is an examples repo, not a long-lived staging environment. Treat the two en
 
 **prod** — Maintained like production. Create resources and keep them through example code changes until cost or scope makes that impractical. Apply prod only from `main` after merge. The prod destroy workflow is intentionally stubbed; do not destroy prod casually.
 
-Resource names are separated by `env-suffix` from the config module (nonprod gets `-nonprod`; prod gets none). Both environments may share one AWS account — naming is what keeps them apart.
+Resource names keep the environments apart, since both may share one AWS account. Buckets append `env-suffix` from the config module (nonprod gets `-nonprod`; prod gets none). Hosted zones become a subdomain outside prod (`nonprod.<zone>`), and records take names relative to their zone, so they follow it.
 
 Remote state is fully separated: prod and nonprod each define their own backend key in `main.tf`. Never share state between environments.
 
@@ -117,6 +117,17 @@ All workflows are manual (`workflow_dispatch`). When triggering from the GitHub 
 - **nonprod teardown:** Run **Destroy Infra nonprod** when done with a test cycle.
 
 Avoid running **Deploy** or **Destroy** from feature branches — those write to the same remote state as `main`.
+
+## Migrating resources without replacement
+
+When a change makes the provider plan to replace a resource whose real object doesn't need to change, re-adopt it instead of letting it be replaced:
+
+1. Give the resource a new address, usually by renaming its module call. A `removed` block only accepts an address that's gone from the configuration.
+2. Add a `removed` block for the old address, with `lifecycle { destroy = false }`.
+3. Add an `import` block for the new address, with the real object's import ID.
+4. Plan, and expect one forget and one import per resource, with no changes on the imported resource and nothing to add or destroy.
+
+Put the blocks in the root whose state holds the old addresses, and only there. `terraform/prod/record-name-migration.tf` is the worked example, and the README explains why replacing a DNS record is worth avoiding.
 
 ## Working with deps
 
