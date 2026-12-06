@@ -1,11 +1,9 @@
 module "example_dns_record" {
   source = "git::https://github.com/agent-0028/deps.git//terraform/modules/dns_record?ref=main"
 
-  name       = "verify"
-  type       = "TXT"
-  records    = ["deps-examples-dns-record-example"]
-  ttl        = 300
-  zone_id    = module.example_hosted_zone.id
-  env-suffix = var.config.env_suffix
-  env        = var.config.env
+  zone    = module.example_hosted_zone.zone
+  name    = "verify"
+  type    = "TXT"
+  records = ["deps-examples-dns-record-example"]
+  ttl     = 300
 }
