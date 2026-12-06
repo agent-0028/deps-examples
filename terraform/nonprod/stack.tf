@@ -19,7 +19,8 @@ module "stack" {
     is_prod    = module.config.is-prod
     repo       = module.config.repo
   }
-  example_object_content = "deps-examples object module example — nonprod"
+  example_object_content    = "deps-examples object module example — nonprod"
+  registered_domain_dry_run = var.registered_domain_dry_run
 }
 
 output "env-suffix" {
