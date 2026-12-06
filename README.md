@@ -25,6 +25,41 @@ Each environment root module has three files:
 
 State is fully separated: each environment has its own S3 backend key under `terraform/prod/main.tf` and `terraform/nonprod/main.tf`.
 
+## Examples that differ by environment
+
+The stack is the same code in prod and nonprod, but some resources shouldn't exist everywhere. Those are switched with `count` on a value the root passes in, so the code stays shared:
+
+```hcl
+count = var.config.is_prod ? 1 : 0
+```
+
+### Dry-run example: `registered_domain`
+
+The `registered_domain` module takes over a domain already registered with Route 53 Domains. A domain should be managed from exactly one place, and this repo doesn't own one, so its example in `terraform/modules/stack/registered-domain.tf` never creates anything:
+
+```hcl
+module "example_registered_domain" {
+  count     = var.registered_domain_dry_run ? 0 : 1
+  source    = "git::https://github.com/agent-0028/deps.git//terraform/modules/registered_domain?ref=main"
+  providers = { aws = aws.us_east_1 }
+
+  domain_name     = "example.com"
+  name_servers    = module.example_hosted_zone.dns_records
+  auto_renew      = true
+  contact_privacy = true
+  billing_privacy = true
+}
+```
+
+`registered_domain_dry_run` defaults to `true` in both roots, so every pipeline run plans it to nothing. It still shows the wiring that's easy to get wrong, the `us-east-1` provider, and it breaks visibly if the module's interface changes. To see the full takeover, plan locally with it off, and never apply that plan:
+
+```bash
+cd terraform/prod
+tofu plan -var 'registered_domain_dry_run=false'
+```
+
+`example.com` is reserved, so nobody can register it. Replace it with your own domain when you copy the example.
+
 ## Repo and pipeline set up
 
 * Change `terraform/nonprod/main.tf`:
