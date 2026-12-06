@@ -6,6 +6,10 @@ module "config" {
 
 module "stack" {
   source = "../modules/stack"
+  providers = {
+    aws           = aws
+    aws.us_east_1 = aws.us_east_1
+  }
 
   config = {
     aws_region = module.config.aws_region
