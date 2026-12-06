@@ -76,3 +76,15 @@ output "bedrock_inference_pi_env" {
 output "bedrock_inference_pi_command" {
   value = module.stack.bedrock_inference_pi_command
 }
+
+output "zone_name" {
+  value = module.stack.zone_name
+}
+
+output "name_servers" {
+  value = module.stack.name_servers
+}
+
+output "nonprod_delegation_set_id" {
+  value = module.stack.nonprod_delegation_set_id
+}

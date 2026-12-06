@@ -6,4 +6,6 @@ module "example_hosted_zone" {
   env     = var.config.env
   is-prod = var.config.is_prod
   repo    = var.config.repo
+
+  delegation_set_id = var.delegation_set_id
 }
