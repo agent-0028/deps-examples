@@ -48,7 +48,7 @@ resource "aws_s3_bucket_policy" "dns_alias_target" {
   depends_on = [aws_s3_bucket_public_access_block.dns_alias_target]
 }
 
-module "example_dns_alias" {
+module "example_www_alias" {
   source = "git::https://github.com/agent-0028/deps.git//terraform/modules/dns_alias?ref=main"
 
   zone = module.example_hosted_zone.zone
