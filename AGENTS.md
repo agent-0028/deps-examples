@@ -70,6 +70,8 @@ A value that comes from outside a root, such as another repo's output or a resou
 
 A root that doesn't need the value doesn't declare it, and the stack's own default, usually `null` or `{}`, applies. Don't read another repo's or environment's state to get the value.
 
+Nonprod's `parent_zone` is the example: prod's zone ID and name, which nonprod delegates its own zone from.
+
 ## Per-environment differences
 
 Prod and nonprod run the same stack code. When an environment should create different resources, switch them with `count` or `for_each` on a value the root passes in, not with separate code:
@@ -131,7 +133,7 @@ Put the blocks in the root whose state holds the old addresses, and only there. 
 
 ## Working with deps
 
-Changes to existing `deps` modules go straight to `deps` `main`, with `tofu test` coverage, and this repo picks them up afterward on a branch, checked with the Check workflows before merging. `deps`' own `AGENTS.md` describes that workflow.
+`deps` `main` is branch-protected, so every `deps` change lands through a pull request, with `tofu test` coverage. This repo picks changes up afterward on a branch, checked with the Check workflows before merging. A breaking `deps` change is smoke-tested first, from a throwaway branch here that points its `deps` sources at the `deps` branch with `?ref=<branch>`. `deps`' own `AGENTS.md` describes the workflow.
 
 ## Incubating new deps modules
 
