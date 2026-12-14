@@ -21,8 +21,11 @@ variable "registered_domain_dry_run" {
   description = "When true, the registered_domain example creates no resources. Only set it to false for a local plan; never apply with it off."
 }
 
-variable "delegation_set_id" {
-  type        = string
+variable "parent_zone" {
+  type = object({
+    id   = string
+    name = string
+  })
   default     = null
-  description = "Reusable delegation set for the example zone. Nonprod passes prod's set so its nameservers never change; prod leaves it null."
+  description = "A zone to delegate this environment's zone from, if any. Nonprod passes prod's zone; prod leaves it null, because its parent is managed outside this repo."
 }
