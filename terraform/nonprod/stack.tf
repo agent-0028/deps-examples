@@ -20,6 +20,7 @@ module "stack" {
     repo       = module.config.repo
   }
   example_object_content    = "deps-examples object module example — nonprod"
+  parent_zone               = var.parent_zone
   registered_domain_dry_run = var.registered_domain_dry_run
 }
 
@@ -85,6 +86,6 @@ output "name_servers" {
   value = module.stack.name_servers
 }
 
-output "nonprod_delegation_set_id" {
-  value = module.stack.nonprod_delegation_set_id
+output "zone_id" {
+  value = module.stack.zone_id
 }

@@ -85,6 +85,6 @@ output "name_servers" {
   value = module.stack.name_servers
 }
 
-output "nonprod_delegation_set_id" {
-  value = module.stack.nonprod_delegation_set_id
+output "zone_id" {
+  value = module.stack.zone_id
 }

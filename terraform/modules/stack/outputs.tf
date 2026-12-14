@@ -60,7 +60,6 @@ output "name_servers" {
   value = module.example_hosted_zone.name_servers
 }
 
-output "nonprod_delegation_set_id" {
-  description = "Prod's reusable delegation set, for nonprod's delegation_set_id. Null in nonprod."
-  value       = one(aws_route53_delegation_set.nonprod[*].id)
+output "zone_id" {
+  value = module.example_hosted_zone.zone.id
 }
